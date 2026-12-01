@@ -12,3 +12,5 @@
   <a href="https://stackoverflow.com/users/bhantsi"><code>stackoverflow</code></a> &nbsp;
   <a href="https://www.buymeacoffee.com/bhantsi"><code>buy me a coffee</code></a>
 </p>
+
+<p align="center"><sub>Terminal banner adapted from <a href="https://github.com/Mukhtaer/Mukhtaer">Mukhtaer/Mukhtaer</a>.</sub></p>
