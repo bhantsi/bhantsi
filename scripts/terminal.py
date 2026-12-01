@@ -8,6 +8,7 @@ import random
 import re
 import sys
 import textwrap
+import urllib.error
 import urllib.request
 from collections import Counter
 from datetime import date, datetime, timezone
@@ -105,8 +106,13 @@ QUOTE_WIDTH = 72
 def graphql(token, query, variables):
     body = json.dumps({"query": query, "variables": variables}).encode()
     request = urllib.request.Request(API, body, {"Authorization": f"bearer {token}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        payload = json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+    except urllib.error.HTTPError as error:
+        if error.code == 401:
+            raise SystemExit("GitHub rejected the token (401). Re-create PROFILE_TOKEN and save it again.") from None
+        raise
     if payload.get("errors"):
         raise RuntimeError(payload["errors"])
     return payload["data"]["user"]
@@ -396,7 +402,7 @@ def render(stats, theme, synced):
 def main():
     login, out_dir = sys.argv[1], Path(sys.argv[2])
     now = datetime.now(timezone.utc)
-    stats = summarize(fetch(login, os.environ["GITHUB_TOKEN"]), now.date())
+    stats = summarize(fetch(login, os.environ["GITHUB_TOKEN"].strip()), now.date())
     synced = f"{now.day} {now:%b %Y}"
     for mode, theme in THEMES.items():
         (out_dir / f"terminal-{mode}.svg").write_text(render(stats, theme, synced), encoding="utf-8")
