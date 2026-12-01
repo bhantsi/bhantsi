@@ -123,7 +123,7 @@ def paginate(run, query, field):
     nodes, after = [], None
     while True:
         page = run(query, {"after": after})[field]
-        nodes += page["nodes"]
+        nodes += [node for node in page["nodes"] if node]  # null = repo the token cannot read
         if not page["pageInfo"]["hasNextPage"]:
             return nodes
         after = page["pageInfo"]["endCursor"]

@@ -76,6 +76,10 @@ class PaginateTest(unittest.TestCase):
         self.assertEqual(paginate(run, "q", "repositories"), [1, 2, 3, 4])
         self.assertEqual(seen, [None, "a", "b"])
 
+    def test_skips_repos_the_token_cannot_read(self):
+        page = {"nodes": [{"n": 1}, None, {"n": 2}], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+        self.assertEqual(paginate(lambda q, v: {"r": page}, "q", "r"), [{"n": 1}, {"n": 2}])
+
 
 class QuoteTest(unittest.TestCase):
     def test_same_day_same_quote(self):
